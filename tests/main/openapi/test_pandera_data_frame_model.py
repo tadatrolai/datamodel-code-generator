@@ -65,3 +65,10 @@ def test_pandera_data_frame_model_runtime_validation(tmp_path: Path) -> None:
             model.validate(valid.assign(weight=[0.0, 3.2]), lazy=True)  # gt=0.0
         with pytest.raises(pa.errors.SchemaErrors):
             model.validate(valid.assign(name=["rex", None]), lazy=True)  # required, non-nullable
+
+    with _generated_model(output_file, "pandera_data_frame_model_openapi_model", "NullableName") as model:
+        # Required AND nullable: pandera reads the outer ``| None`` as optional,
+        # so a missing column only fails with ``required=True`` pinned.
+        model.validate(pd.DataFrame({"name": [None, "rex"]}), lazy=True)
+        with pytest.raises(pa.errors.SchemaErrors):
+            model.validate(pd.DataFrame({"id": [1]}), lazy=True)  # required column absent

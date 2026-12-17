@@ -39,6 +39,10 @@ class DataModelField(DataModelFieldBase):
             kwargs.extend(f"{name}={dumped[name]}" for name in _FIELD_COMPARISONS if name in dumped)
         if self.has_default and (self.represented_default != "None" or not self.strip_default_none):
             kwargs.append(f"default={self.represented_default}")
+        # pandera reads the outer ``| None`` as optional: a required column with a
+        # nullable type must pin ``required=True`` or a missing column would pass.
+        if self.required and (self.nullable or self.data_type.is_optional):
+            kwargs.append("required=True")
         if not self.required or self.nullable or self.data_type.is_optional:
             kwargs.append("nullable=True")
         if not kwargs:

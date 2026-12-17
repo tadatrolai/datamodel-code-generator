@@ -16,7 +16,7 @@ class Pet(DataFrameModel):
 
 
 class NullableName(DataFrameModel):
-    name: str | None = Field(nullable=True)
+    name: str | None = Field(required=True, nullable=True)
 
 
 class PetGroup(DataFrameModel):
